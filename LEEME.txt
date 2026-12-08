@@ -1,0 +1,70 @@
+ComunicAR, prototipo del Módulo 1 (Vocabulario)
+================================================
+
+QUÉ ES
+Una página web que se abre desde el navegador del celular, la tablet o la computadora. Muestra 10 objetos
+en 3D (lápiz, mochila, silla, libro, vaso, pelota, puerta, cuaderno, tijera, goma) con los
+tres niveles de apoyo del diseño pedagógico:
+  Nivel 1, con modelo: aparece el objeto, se dice su nombre y se muestra el pictograma.
+  Nivel 2, con apoyo: dos objetos y la voz pide "Tocá la silla". Si el alumno elige el otro,
+                      se resalta el correcto, sin mensajes de error.
+  Nivel 3, autónomo: el objeto aparece sin nombre y el adulto registra cómo respondió
+                     (A autónomo, G ayuda gestual, M con modelo, N no respondió).
+También incluye pantalla del adulto (código del alumno, nivel, elementos, volumen), refuerzo
+sutil, pausa visible y un resumen final para copiar en la grilla de seguimiento (Instrumento 4).
+
+ES UN BORRADOR PARA PROBAR LA IDEA
+  * Los modelos 3D son simples y provisorios.
+  * Las acciones de cada objeto (el lápiz dibuja, la puerta se abre) todavía no están:
+    el botón "Ver" solo hace girar el objeto.
+  * Los audios usan la voz del dispositivo hasta que se graben los definitivos.
+  * Los pictogramas son dibujos simples propios, en la carpeta pictos (un archivo svg por
+    objeto, por ejemplo pictos/lapiz.svg). Se pueden reemplazar por pictogramas de ARASAAC
+    guardándolos con el mismo nombre (verificar las condiciones de licencia y citar la fuente).
+  * Los Módulos 2 (Rutinas) y 3 (Situaciones comunicativas) todavía no están armados.
+  * Se probó en un navegador de escritorio simulando celular y tablet. La colocación en el
+    espacio real (botón "Ver en mi espacio") hay que probarla en un Android de verdad.
+
+CÓMO PUBLICARLA PARA USARLA EN ANDROID
+La Realidad Aumentada dentro del navegador exige una dirección segura (https). No funciona
+abriendo el archivo con doble clic ni con una dirección http común desde el celular.
+Opción gratuita: GitHub Pages.
+  1. Crear una cuenta en github.com y un repositorio público nuevo.
+  2. Subir TODO el contenido de esta carpeta (index.html y las carpetas js, models y audio).
+  3. En Settings > Pages, elegir la rama principal y guardar.
+  4. A los pocos minutos queda una dirección https para abrir desde el celular o la tablet.
+     Se puede generar un código QR con esa dirección para pegarlo en el aula.
+Otra opción: un servicio similar de alojamiento gratuito, o el servidor de la escuela.
+Nota de privacidad: la página no guarda ni envía datos de los alumnos y no usa cookies. Como
+cualquier sitio web, quien la aloje puede registrar visitas (por ejemplo, la dirección IP).
+Si eso es un problema, conviene alojarla en un servidor de la escuela o del municipio.
+
+DÓNDE SE PUEDE ABRIR
+  * Para ver los objetos colocados en el espacio real: celular o tablet Android con Chrome,
+    con la página publicada en una dirección https.
+  * En una computadora se puede ver y usar todo en 3D (sin la Realidad Aumentada), pero no
+    abriendo index.html con doble clic: el navegador bloquea la carga. Hay que publicarla
+    (ver arriba) o abrirla desde un servidor local.
+
+USO EN EL CELULAR O LA TABLET
+  * Abrir la dirección con Chrome. Si el dispositivo es compatible con Realidad Aumentada
+    (necesita ARCore), aparece el botón "Ver en mi espacio" en los niveles 1 y 3.
+  * El adulto elige código, nivel, elementos y volumen, y toca "Comenzar".
+  * El botón "Pausa" y el botón "Terminar" están siempre en el mismo lugar.
+
+CÓMO PONER LOS AUDIOS GRABADOS
+Grabar con una voz conocida para los alumnos y guardar archivos mp3 en la carpeta audio, con
+estos nombres exactos. Si un archivo no existe, se usa la voz del dispositivo.
+  Nombre del objeto:  lapiz.mp3, mochila.mp3, silla.mp3, libro.mp3, vaso.mp3, pelota.mp3,
+                      puerta.mp3, cuaderno.mp3, tijera.mp3, goma.mp3
+  Consigna del Nivel 2 ("Tocá el lápiz"): toca_lapiz.mp3, toca_mochila.mp3, toca_silla.mp3,
+                      toca_libro.mp3, toca_vaso.mp3, toca_pelota.mp3, toca_puerta.mp3,
+                      toca_cuaderno.mp3, toca_tijera.mp3, toca_goma.mp3
+
+CÓMO CAMBIAR UN OBJETO 3D
+Reemplazar el archivo de la carpeta models por otro en formato glb con el mismo nombre
+(por ejemplo, models/lapiz.glb). Verificar la licencia de cada modelo que se descargue.
+
+COMPONENTES
+Visor 3D: model-viewer de Google (código abierto, licencia Apache 2.0), incluido en js/ para
+que la página no dependa de servidores externos.

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ComunicAR · Módulo 1: Vocabulario</title>
+<script type="module" src="js/model-viewer.min.js"></script>
+<style>
+  :root{
+    --bg:#eef3f6; --card:#ffffff; --ink:#22303c; --soft:#5b6b78;
+    --azul:#3b6ea5; --azul-osc:#2d5683; --verde:#3f8f6b; --borde:#cdd8e0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{display:flex;flex-direction:column}
+  [hidden]{display:none!important}
+  button{font:inherit;cursor:pointer;border:0;border-radius:18px;padding:14px 22px;min-height:56px;
+    background:var(--azul);color:#fff;font-weight:600;font-size:1.15rem}
+  button:active{background:var(--azul-osc)}
+  button.sec{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+  button.ok{background:var(--verde)}
+  button.grande{min-height:76px;font-size:1.5rem;padding:16px 34px;border-radius:24px}
+  .pantalla{flex:1;display:flex;flex-direction:column;min-height:0}
+
+  /* ---------- Inicio (adulto) ---------- */
+  #s-inicio{padding:20px;overflow:auto;align-items:center}
+  .panel{background:var(--card);border-radius:20px;padding:22px;max-width:720px;width:100%;
+    box-shadow:0 2px 10px rgba(30,50,70,.08)}
+  h1{margin:0 0 4px;font-size:1.7rem} h2{font-size:1.05rem;margin:18px 0 8px}
+  .sub{color:var(--soft);margin:0 0 6px}
+  label.fila{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:1.05rem}
+  input[type=text]{font:inherit;padding:10px 12px;border:2px solid var(--borde);border-radius:12px;width:8em}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px}
+  .niveles{display:grid;gap:8px}
+  .niveles label{display:block;border:2px solid var(--borde);border-radius:14px;padding:10px 12px;cursor:pointer}
+  .niveles input{margin-right:8px}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+  .nota{font-size:.95rem;color:var(--soft);background:#f5f8fa;border-radius:12px;padding:10px 12px;margin-top:14px}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  #msg{color:#a33;margin-top:8px;min-height:1.2em}
+
+  /* ---------- Barra superior (alumno) ---------- */
+  .barra{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px}
+  .barra button{min-height:48px;font-size:1rem;padding:8px 16px}
+  #progreso{color:var(--soft);font-weight:600}
+
+  /* ---------- Escena ---------- */
+  #s-escena{padding:0 14px 14px;overflow:auto}
+  .escena{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .visor-caja{flex:1;min-height:200px;background:var(--card);border-radius:22px;position:relative;overflow:hidden;
+    box-shadow:0 2px 10px rgba(30,50,70,.08)}
+  model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent}
+  .palabra{display:flex;align-items:center;justify-content:center;gap:16px;font-size:2.6rem;font-weight:700}
+  .pic{width:72px;height:72px;display:inline-block;flex:none}
+  #lista .pic{width:30px;height:30px}
+  .goma-ico{display:inline-block;width:56px;height:28px;border-radius:5px;
+    background:linear-gradient(90deg,#4073cc 0 48%,#f2a6b8 48% 100%)}
+  .controles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn-ar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--verde);
+    font-size:1.05rem;min-height:52px}
+  .par{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+  .opcion{background:var(--card);border-radius:22px;border:4px solid transparent;overflow:hidden;
+    box-shadow:0 2px 10px rgba(30,50,70,.08);min-height:200px;position:relative}
+  @media (orientation:portrait){.par{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+  .opcion model-viewer{pointer-events:none}
+  .opcion button.tapa{position:absolute;inset:0;background:transparent;border-radius:0;min-height:0}
+  .opcion.pista{border-color:var(--azul);animation:late 2.2s ease-in-out infinite}
+  @keyframes late{0%,100%{box-shadow:0 0 0 0 rgba(59,110,165,.0)}50%{box-shadow:0 0 0 10px rgba(59,110,165,.28)}}
+  .adulto{background:#fff;border:2px dashed var(--borde);border-radius:16px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .adulto span{font-size:.9rem;color:var(--soft);width:100%;text-align:center}
+  .adulto button{min-height:46px;font-size:.98rem;padding:8px 14px}
+
+  /* ---------- Refuerzo / Pausa / Cierre ---------- */
+  #refuerzo{position:fixed;inset:0;background:rgba(238,243,246,.96);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:10px;z-index:20;animation:aparece .35s ease both}
+  #refuerzo .estrella{font-size:7rem;animation:crece .9s ease both}
+  #refuerzo p{font-size:2.2rem;font-weight:700;margin:0}
+  @keyframes aparece{from{opacity:0}to{opacity:1}}
+  @keyframes crece{from{transform:scale(.8)}to{transform:scale(1)}}
+  #s-pausa,#s-cierre{align-items:center;justify-content:center;padding:20px;text-align:center;gap:16px}
+  #s-cierre{overflow:auto;justify-content:flex-start}
+  table{border-collapse:collapse;width:100%;margin-top:8px}
+  td,th{border:1px solid var(--borde);padding:8px 10px;text-align:left}
+  th{background:#e8eef3}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 1. INICIO (adulto) ===== -->
+<section id="s-inicio" class="pantalla">
+  <div class="panel">
+    <h1>ComunicAR</h1>
+    <p class="sub">Módulo 1: Vocabulario · Pantalla del adulto</p>
+
+    <h2>Alumno/a</h2>
+    <label class="fila">Código <input id="codigo" type="text" maxlength="6" value="A1" autocomplete="off" aria-label="Código del alumno"></label>
+
+    <h2>Nivel de apoyo</h2>
+    <div class="niveles">
+      <label><input type="radio" name="nivel" value="1" checked><b>Nivel 1, con modelo:</b> aparece el objeto, se dice su nombre y se muestra el pictograma.</label>
+      <label><input type="radio" name="nivel" value="2"><b>Nivel 2, con apoyo:</b> dos objetos y una voz que pide “Tocá el…”. Si no responde, se resalta el correcto.</label>
+      <label><input type="radio" name="nivel" value="3"><b>Nivel 3, autónomo:</b> el objeto aparece sin nombre. El adulto registra cómo respondió.</label>
+    </div>
+
+    <h2>Elementos de la sesión</h2>
+    <div class="items" id="lista"></div>
+    <div class="acciones" style="margin-top:8px">
+      <button class="sec" id="todos" style="min-height:44px;font-size:.95rem">Marcar todos</button>
+      <button class="sec" id="ninguno" style="min-height:44px;font-size:.95rem">Quitar todos</button>
+    </div>
+    <label class="fila"><input type="checkbox" id="mezclar" checked> Mezclar el orden</label>
+
+    <h2>Volumen</h2>
+    <label class="fila"><input id="vol" type="range" min="0" max="100" value="70" style="flex:1" aria-label="Volumen"> <button class="sec" id="probar" style="min-height:44px;font-size:.95rem">Probar sonido</button></label>
+
+    <div id="msg" role="alert"></div>
+    <div class="acciones"><button class="grande ok" id="comenzar">Comenzar</button></div>
+    <p class="nota">Esta página no guarda ni envía datos del alumno. Al terminar, el resumen se copia a mano en la grilla de seguimiento (Instrumento 4). Los audios son voz de prueba del dispositivo hasta que se graben los definitivos.</p>
+  </div>
+</section>
+
+<!-- ===== 2. ESCENA (alumno) ===== -->
+<section id="s-escena" class="pantalla" hidden>
+  <div class="barra">
+    <button class="sec" id="b-pausa" aria-label="Pausa">Pausa</button>
+    <span id="progreso"></span>
+    <button class="sec" id="b-terminar" aria-label="Terminar sesión">Terminar</button>
+  </div>
+  <div class="escena" id="escena"></div>
+</section>
+
+<!-- ===== 4. PAUSA ===== -->
+<section id="s-pausa" class="pantalla" hidden>
+  <h1>Pausa</h1>
+  <p class="sub">Tomamos un momento para descansar.</p>
+  <button class="grande ok" id="b-seguir">Seguir ▶</button>
+  <button class="sec" id="b-terminar2">Terminar la sesión</button>
+</section>
+
+<!-- ===== 5. CIERRE (adulto) ===== -->
+<section id="s-cierre" class="pantalla" hidden>
+  <div class="panel">
+    <h1>Resumen de la sesión</h1>
+    <p class="sub">Copiá estos datos en la grilla de seguimiento (Instrumento 4). No se guardan en el dispositivo.</p>
+    <div id="resumen"></div>
+    <div class="acciones"><button class="grande" id="b-nueva">Nueva sesión</button></div>
+  </div>
+</section>
+
+<!-- ===== 3. REFUERZO ===== -->
+<div id="refuerzo" hidden><div class="estrella">⭐</div><p>¡Muy bien!</p></div>
+
+<script>
+"use strict";
+/* ---------------- Datos ---------------- */
+const OBJ = [
+  {id:'lapiz',    art:'el', n:'lápiz',    e:'✏️'},
+  {id:'mochila',  art:'la', n:'mochila',  e:'🎒'},
+  {id:'silla',    art:'la', n:'silla',    e:'🪑'},
+  {id:'libro',    art:'el', n:'libro',    e:'📖'},
+  {id:'vaso',     art:'el', n:'vaso',     e:'🥛'},
+  {id:'pelota',   art:'la', n:'pelota',   e:'⚽'},
+  {id:'puerta',   art:'la', n:'puerta',   e:'🚪'},
+  {id:'cuaderno', art:'el', n:'cuaderno', e:'📓'},
+  {id:'tijera',   art:'la', n:'tijera',   e:'✂️'},
+  {id:'goma',     art:'la', n:'goma',     html:'<span class="goma-ico" aria-hidden="true"></span>'},
+];
+const $ = (s) => document.querySelector(s);
+const pic = (o) => `<img class="pic" src="pictos/${o.id}.svg" alt="" aria-hidden="true">`;
+const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- Estado (solo en memoria) ---------------- */
+let S = null;
+
+/* ---------------- Audio ---------------- */
+let ctx = null;
+const volumen = () => (S ? S.vol : +$('#vol').value / 100);
+function vozEs(){
+  const v = speechSynthesis.getVoices();
+  return v.find(x => x.lang === 'es-AR') || v.find(x => x.lang === 'es-US') ||
+         v.find(x => x.lang === 'es-MX') || v.find(x => x.lang.startsWith('es')) || null;
+}
+function tts(texto){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'es-AR'; u.rate = .8; u.pitch = 1; u.volume = volumen();
+  const v = vozEs(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+// Intenta primero un audio grabado (audio/<archivo>.mp3); si no existe, usa la voz del dispositivo.
+function decir(texto, archivo){
+  try { speechSynthesis.cancel(); } catch(e){}
+  const a = new Audio(`audio/${archivo}.mp3`);
+  a.volume = volumen();
+  let usoTts = false;
+  const alt = () => { if (!usoTts){ usoTts = true; tts(texto); } };
+  a.addEventListener('error', alt);
+  a.play().catch(alt);
+}
+function campanita(){
+  try{
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const g = ctx.createGain(); g.gain.value = 0.18 * volumen(); g.connect(ctx.destination);
+    [[523.25,0],[659.25,.22]].forEach(([f,t]) => {
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.connect(e); e.connect(g);
+      const t0 = ctx.currentTime + t;
+      e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(1, t0 + .04);
+      e.gain.exponentialRampToValueAtTime(.001, t0 + .5);
+      o.start(t0); o.stop(t0 + .55);
+    });
+  }catch(e){}
+}
+
+/* ---------------- Utilidades ---------------- */
+const mezclar = (a) => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const mostrar = (id) => { ['s-inicio','s-escena','s-pausa','s-cierre'].forEach(x => $('#'+x).hidden = (x !== id)); };
+const visor = (o, extra='') =>
+  `<model-viewer src="models/${o.id}.glb" alt="Objeto 3D: ${o.n}" ${extra}
+     shadow-intensity="1" environment-image="neutral" exposure="1.05"
+     camera-orbit="25deg 72deg 135%" interaction-prompt="none"></model-viewer>`;
+const btnAR = `<button slot="ar-button" class="btn-ar">Ver en mi espacio</button>`;
+const frase = (o) => `${o.art === 'el' ? 'el' : 'la'} ${o.n}`;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function girar(mv){
+  if (!mv) return;
+  if (reducido){ mv.cameraOrbit = '180deg 72deg 135%'; return; }
+  const ini = performance.now(), dur = 1500;
+  const t0 = (mv.getCameraOrbit().theta * 180 / Math.PI);
+  const paso = (t) => {
+    const k = Math.min(1, (t - ini) / dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2;
+    mv.cameraOrbit = `${t0 + 360*e}deg 72deg 135%`;
+    if (k < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+function refuerzo(cb){
+  campanita();
+  $('#refuerzo').hidden = false;
+  setTimeout(() => { $('#refuerzo').hidden = true; cb(); }, 1300);
+}
+
+/* ---------------- Sesión ---------------- */
+function iniciar(){
+  const sel = [...document.querySelectorAll('#lista input:checked')].map(i => i.value);
+  if (!sel.length){ $('#msg').textContent = 'Elegí al menos un elemento para la sesión.'; return; }
+  $('#msg').textContent = '';
+  const nivel = +document.querySelector('input[name=nivel]:checked').value;
+  const ids = $('#mezclar').checked ? mezclar(sel) : OBJ.map(o => o.id).filter(i => sel.includes(i));
+  S = { codigo: $('#codigo').value.trim() || 'sin código', nivel, vol: +$('#vol').value/100,
+        ids, i: 0, t0: Date.now(), pausadoMs: 0, pausaDesde: 0,
+        tally: {A:0,G:0,M:0,N:0}, vistos: 0, detalle: [] };
+  mostrar('s-escena');
+  escena();
+}
+
+function escena(){
+  if (S.i >= S.ids.length) return cierre();
+  const o = OBJ.find(x => x.id === S.ids[S.i]);
+  $('#progreso').textContent = `${S.i + 1} de ${S.ids.length}`;
+  S.intento = {ayuda:false};
+  if (S.nivel === 1) escena1(o); else if (S.nivel === 2) escena2(o); else escena3(o);
+}
+const siguiente = () => { S.i++; escena(); };
+
+/* Nivel 1: con modelo */
+function escena1(o){
+  $('#escena').innerHTML = `
+    <div class="visor-caja">${visor(o, 'camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer" ar-scale="fixed"')
+      .replace('></model-viewer>', `>${btnAR}</model-viewer>`)}</div>
+    <div class="palabra">${pic(o)}<span>${cap(o.n)}</span></div>
+    <div class="controles">
+      <button class="sec grande" id="oir">🔊 Escuchar</button>
+      <button class="sec grande" id="ver">↻ Ver</button>
+      <button class="grande ok" id="sig">Siguiente ▶</button>
+    </div>`;
+  const mv = $('#escena model-viewer');
+  $('#oir').onclick = () => decir(cap(o.n), o.id);
+  $('#ver').onclick = () => girar(mv);
+  $('#sig').onclick = () => { S.vistos++; S.detalle.push(`${o.n}: visto`); siguiente(); };
+  setTimeout(() => decir(cap(o.n), o.id), 400);
+}
+
+/* Nivel 2: con apoyo */
+function escena2(o){
+  const otros = (S.ids.length > 1 ? S.ids : OBJ.map(x => x.id)).filter(i => i !== o.id);
+  const d = OBJ.find(x => x.id === otros[Math.floor(Math.random()*otros.length)]);
+  const opciones = Math.random() < .5 ? [o, d] : [d, o];
+  const orden = frase(o);
+  $('#escena').innerHTML = `
+    <div class="palabra" style="font-size:2rem">Tocá ${orden}</div>
+    <div class="par">
+      ${opciones.map(x => `<div class="opcion" data-id="${x.id}">${visor(x, 'disable-zoom')}
+        <button class="tapa" aria-label="${x.n}"></button></div>`).join('')}
+    </div>
+    <div class="controles"><button class="sec" id="oir">🔊 Escuchar otra vez</button></div>`;
+  const pedir = () => decir(`Tocá ${orden}`, `toca_${o.id}`);
+  $('#oir').onclick = pedir;
+  document.querySelectorAll('.opcion').forEach(c => c.querySelector('.tapa').onclick = () => {
+    if (c.dataset.id === o.id){
+      const k = S.intento.ayuda ? 'G' : 'A'; S.tally[k]++;
+      S.detalle.push(`${o.n}: ${k}`);
+      refuerzo(siguiente);
+    } else {
+      S.intento.ayuda = true;
+      document.querySelector(`.opcion[data-id="${o.id}"]`).classList.add('pista');
+      pedir();
+    }
+  });
+  setTimeout(pedir, 500);
+}
+
+/* Nivel 3: autónomo (el adulto registra) */
+function escena3(o){
+  $('#escena').innerHTML = `
+    <div class="visor-caja">${visor(o, 'camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer" ar-scale="fixed"')
+      .replace('></model-viewer>', `>${btnAR}</model-viewer>`)}</div>
+    <div class="palabra" id="apoyo" style="min-height:3.4rem"></div>
+    <div class="adulto" id="adulto">
+      <span>Adulto: ¿cómo respondió?</span>
+      <button class="ok" data-k="A">Lo nombró solo (A)</button>
+      <button class="sec" data-k="G">Ayuda gestual (G)</button>
+      <button class="sec" data-k="M">Con modelo (M)</button>
+      <button class="sec" data-k="N">No respondió (N)</button>
+    </div>`;
+  const reg = (k) => { S.tally[k]++; S.detalle.push(`${o.n}: ${k}`); };
+  document.querySelectorAll('#adulto button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; reg(k);
+    if (k === 'A'){ refuerzo(siguiente); return; }
+    $('#apoyo').innerHTML = `${pic(o)}<span>${cap(o.n)}</span>`;
+    if (k !== 'G') decir(cap(o.n), o.id);
+    $('#adulto').innerHTML = `<button class="grande ok" id="sig">Siguiente ▶</button>`;
+    $('#sig').onclick = siguiente;
+  });
+}
+
+/* Pausa y cierre */
+function pausar(){ S.pausaDesde = Date.now(); mostrar('s-pausa'); try{speechSynthesis.cancel();}catch(e){} }
+function seguir(){ S.pausadoMs += Date.now() - S.pausaDesde; mostrar('s-escena'); }
+function cierre(){
+  if (!$('#s-pausa').hidden) S.pausadoMs += Date.now() - S.pausaDesde;
+  try{speechSynthesis.cancel();}catch(e){}
+  const seg = Math.max(0, Math.round((Date.now() - S.t0 - S.pausadoMs) / 1000));
+  const dur = `${Math.floor(seg/60)} min ${String(seg%60).padStart(2,'0')} s`;
+  const t = S.tally, fil = (a,b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  const niv = {1:'Nivel 1 (con modelo)',2:'Nivel 2 (con apoyo)',3:'Nivel 3 (autónomo)'}[S.nivel];
+  let cuerpo = fil('Código del alumno/a', S.codigo) + fil('Nivel', niv) + fil('Duración efectiva', dur) +
+               fil('Elementos trabajados', `${S.i} de ${S.ids.length}`);
+  if (S.nivel === 1) cuerpo += fil('Elementos vistos y escuchados', S.vistos);
+  else if (S.nivel === 2) cuerpo += fil('Acertó solo (A)', t.A) + fil('Acertó con el correcto resaltado (G)', t.G);
+  else cuerpo += fil('Lo nombró solo (A)', t.A) + fil('Con ayuda gestual (G)', t.G) + fil('Con modelo (M)', t.M) + fil('No respondió (N)', t.N);
+  $('#resumen').innerHTML = `<table>${cuerpo}</table>
+    ${S.detalle.length ? `<h2>Detalle por elemento</h2><p>${S.detalle.join(' · ')}</p>` : ''}`;
+  mostrar('s-cierre');
+}
+
+/* ---------------- Arranque ---------------- */
+$('#lista').innerHTML = OBJ.map(o =>
+  `<label class="fila"><input type="checkbox" value="${o.id}" checked> ${pic(o).replace('font-size:3rem','')} ${cap(o.n)}</label>`).join('');
+$('#todos').onclick = () => document.querySelectorAll('#lista input').forEach(i => i.checked = true);
+$('#ninguno').onclick = () => document.querySelectorAll('#lista input').forEach(i => i.checked = false);
+$('#probar').onclick = () => { S = null; campanita(); tts('Hola, esta es una prueba de sonido.'); };
+$('#comenzar').onclick = iniciar;
+$('#b-pausa').onclick = pausar;
+$('#b-seguir').onclick = seguir;
+$('#b-terminar').onclick = cierre;
+$('#b-terminar2').onclick = cierre;
+$('#b-nueva').onclick = () => { S = null; mostrar('s-inicio'); };
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
